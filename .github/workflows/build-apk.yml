@@ -25,20 +25,34 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Set up Go 1.25
+      - name: Set up Go from project module
         uses: actions/setup-go@v5
         with:
-          go-version: "1.25"
-          cache: false
+          go-version-file: deps/rclone-mobile/go.mod
+          cache-dependency-path: deps/rclone-mobile/go.sum
+      - name: Set up Android command-line tools
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          packages: platform-tools
+          log-accepted-android-sdk-licenses: false
       - name: Install SDK 36 / NDK r28 / CMake 3.22.1
         run: |
-          yes | sdkmanager --licenses >/dev/null
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;${ANDROID_NDK_VERSION}" "cmake;3.22.1"
+          sdkmanager "platforms;android-36" "platforms;android-24" "build-tools;35.0.0" "build-tools;36.0.0" "ndk;${ANDROID_NDK_VERSION}" "cmake;3.22.1"
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
-      - name: Install gomobile
+          echo "ANDROID_NDK_ROOT=${ANDROID_HOME}/ndk/${ANDROID_NDK_VERSION}" >> "$GITHUB_ENV"
+      - name: Restore PRoot source omitted from ZIP import
         run: |
-          go install golang.org/x/mobile/cmd/gomobile@latest
-          gomobile init -ndk "$ANDROID_NDK_HOME"
+          if [ ! -f deps/proot/src/GNUmakefile ]; then
+            git clone --no-checkout https://github.com/OpenMinis/proot.git deps/proot
+            git -C deps/proot checkout --detach 2ca3bae3650988c0e098b4bb7686b79617b64194
+          fi
+      - name: Install pinned gomobile and gobind
+        working-directory: deps/rclone-mobile
+        run: |
+          MOBILE_VERSION="$(go list -m -f '{{.Version}}' golang.org/x/mobile)"
+          go install "golang.org/x/mobile/cmd/gomobile@${MOBILE_VERSION}"
+          go install "golang.org/x/mobile/cmd/gobind@${MOBILE_VERSION}"
+          gomobile init
       - name: Copy provider customization template
         run: |
           cp src/android/app/provider-customization.properties.example src/android/app/provider-customization.properties
@@ -51,18 +65,41 @@ jobs:
           ./deps/build_rclone_android.sh
           mkdir -p src/android/app/libs
           cp deps/build/rclone/rclone.aar src/android/app/libs/
-      - name: Unit tests (githubDebug)
+      - name: Assemble installable github debug APK
         working-directory: src/android
-        run: ./gradlew :app:testGithubDebugUnitTest --no-daemon --stacktrace
-      - name: Assemble github release APK
-        working-directory: src/android
-        run: ./gradlew :app:assembleGithubRelease --no-daemon --stacktrace
+        run: ./gradlew :app:assembleGithubDebug --no-daemon --stacktrace
+      - name: Verify APK signature and sandbox payload
+        run: |
+          APK=src/android/app/build/outputs/apk/github/debug/app-github-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          required = ['AndroidManifest.xml', 'classes.dex', 'assets/proot-aarch64', 'assets/alpine-minirootfs.tar.gz', 'lib/arm64-v8a/libproot.so', 'lib/arm64-v8a/libproot-loader.so', 'lib/arm64-v8a/libgojni.so']
+          with zipfile.ZipFile(sys.argv[1]) as apk:
+              for name in required:
+                  assert apk.getinfo(name).file_size > 0, name
+                  print('Verified:', name)
+          PY
+          sha256sum "$APK" > "$APK.sha256"
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: openminis-1.15-github-release-apk
-          retention-days: 90
+          name: openminis-1.15-arm64-debug-apk
+          retention-days: 30
           if-no-files-found: error
           path: |
-            src/android/app/build/outputs/apk/github/release/app-github-release.apk
-            src/android/app/build/outputs/apk/release/app-release.apk
+            src/android/app/build/outputs/apk/github/debug/app-github-debug.apk
+            src/android/app/build/outputs/apk/github/debug/app-github-debug.apk.sha256
+      - name: Unit tests (githubDebug)
+        working-directory: src/android
+        run: ./gradlew :app:testGithubDebugUnitTest --no-daemon --stacktrace
+      - name: Upload test and build reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-reports
+          retention-days: 7
+          if-no-files-found: ignore
+          path: |
+            src/android/app/build/reports/
+            src/android/app/build/test-results/
