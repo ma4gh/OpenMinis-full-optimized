@@ -10,6 +10,8 @@ jobs:
     timeout-minutes: 120
     env:
       ANDROID_NDK_VERSION: 28.0.12433566
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
       GRADLE_OPTS: -Xmx4096m -Dorg.gradle.daemon=false
     steps:
       - name: Checkout (含 proot 子模块)
@@ -28,8 +30,6 @@ jobs:
         with:
           go-version: "1.25"
           cache: false
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
       - name: Install SDK 36 / NDK r28 / CMake 3.22.1
         run: |
           yes | sdkmanager --licenses >/dev/null
