@@ -1113,8 +1113,8 @@ class MinisApp : Application(), ImageLoaderFactory {
         }.onFailure { Log.w("MinisApp", "phase-2 networkMonitor.start failed: ${it.message}") }
 
         // MountedFoldersStore 构造 + applyMountedFoldersSnapshot 都是
-        磁盘 I/O；PRootKernel.boot 会在 rootfs 就绪后再次调用
-        applyMountedFoldersSnapshot，所以这里晚到也无妨。
+        // 磁盘 I/O；PRootKernel.boot 会在 rootfs 就绪后再次调用
+        // applyMountedFoldersSnapshot，所以这里晚到也无妨。
         runCatching {
         // T219-1: load user-mounted external folders and seed PRoot's
         // bindMounts before the first proot invocation, so the very first
