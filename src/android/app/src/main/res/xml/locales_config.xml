@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 中文-only：应用只保留 zh（简体）与 zh-Hant（繁体，values-zh-rTW）。
+         语言跟随系统，不再提供应用内切换；其它 21 个语言已从 resConfigs 与语言选择器里删除。 -->
+    <locale android:name="zh"/>
+    <locale android:name="zh-Hant"/>
+</locale-config>
