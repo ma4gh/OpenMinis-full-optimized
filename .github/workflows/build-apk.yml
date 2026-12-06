@@ -14,7 +14,10 @@ jobs:
       ANDROID_NDK_VERSION: 28.0.12433566
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
-      GRADLE_OPTS: -Xmx4096m -Dorg.gradle.daemon=false
+      GRADLE_OPTS: -Dorg.gradle.daemon=false
+      # Compile Kotlin in the Gradle JVM with an explicit heap; the project's
+      # 2 GiB local default is too small for this full source tree in CI.
+      CI_GRADLE_JVM_ARGS: -Xmx8g -XX:MaxMetaspaceSize=2g -Dfile.encoding=UTF-8
     steps:
       - name: Checkout (含 proot 子模块)
         uses: actions/checkout@v4
@@ -93,7 +96,11 @@ jobs:
           key: ${{ steps.native-cache.outputs.cache-primary-key }}
       - name: Assemble installable github debug APK
         working-directory: src/android
-        run: ./gradlew :app:assembleGithubDebug --no-daemon --stacktrace
+        run: |
+          free -h
+          ./gradlew :app:assembleGithubDebug --no-daemon --no-parallel --max-workers=2 --stacktrace \
+            "-Dorg.gradle.jvmargs=${CI_GRADLE_JVM_ARGS}" \
+            -Pkotlin.compiler.execution.strategy=in-process
       - name: Verify APK signature and sandbox payload
         run: |
           APK=src/android/app/build/outputs/apk/github/debug/app-github-debug.apk
@@ -118,7 +125,10 @@ jobs:
             src/android/app/build/outputs/apk/github/debug/app-github-debug.apk.sha256
       - name: Unit tests (githubDebug)
         working-directory: src/android
-        run: ./gradlew :app:testGithubDebugUnitTest --no-daemon --stacktrace
+        run: |
+          ./gradlew :app:testGithubDebugUnitTest --no-daemon --no-parallel --max-workers=2 --stacktrace \
+            "-Dorg.gradle.jvmargs=${CI_GRADLE_JVM_ARGS}" \
+            -Pkotlin.compiler.execution.strategy=in-process
       - name: Upload test and build reports
         if: always()
         uses: actions/upload-artifact@v4
