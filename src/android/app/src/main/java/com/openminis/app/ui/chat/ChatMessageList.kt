@@ -212,6 +212,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -363,7 +364,7 @@ internal fun ChatMessageList(
     var userScrolledAway by scroll.userScrolledAway
     var lastJumpedUserId by scroll.lastJumpedUserId
     val flatRowIndexByKey = scroll.flatRowIndexByKey
-    val lastInterruptMs by scroll.lastInterruptMs
+    var lastInterruptMs by scroll.lastInterruptMs
     val lastUserAppendMs by scroll.lastUserAppendMs
     val itemSizeByIndex = scroll.itemSizeByIndex
     val avgItemSize = scroll.avgItemSize

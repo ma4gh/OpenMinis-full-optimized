@@ -14618,7 +14618,7 @@ class ChatViewModel(
         // 自己拿去重调也没用——PENDING 的票据校验不通过，只有用户点了
         // 确认的 APPROVED 票据才能消费。
         if (!allowConfirmRetry) return firstResult
-        val ticketId = ConfirmationTicketCenter.parseNeedsConfirmation(firstResult.text)
+        val ticketId = ConfirmationTicketCenter.parseNeedsConfirmation(firstResult.output)
             ?: return firstResult
         val ticket = ConfirmationTicketCenter.pendingTicket(ticketId)
             ?: return firstResult
@@ -14673,6 +14673,10 @@ class ChatViewModel(
         when (val boundary = PluginIsolation.checkProviderBoundary("plugin.execute", name)) {
             is PluginIsolation.CallOutcome.Denied -> return ToolExecutionResult(
                 JSONObject().put("ok", false).put("error", boundary.reason).toString(),
+                false, toolTitle = name,
+            )
+            is PluginIsolation.CallOutcome.Failed -> return ToolExecutionResult(
+                JSONObject().put("ok", false).put("error", boundary.message).toString(),
                 false, toolTitle = name,
             )
             is PluginIsolation.CallOutcome.Success -> Unit
@@ -15213,9 +15217,9 @@ class ChatViewModel(
         val t = com.openminis.app.data.SubAgentTimeout
         val collected = t.collect(
             listOf(
-                t.SubAgentResult(
+                com.openminis.app.data.SubAgentTimeout.SubAgentResult(
                     id = childId,
-                    status = t.Status.RUNNING,
+                    status = com.openminis.app.data.SubAgentTimeout.Status.RUNNING,
                     output = partialText,
                     elapsedMs = nowMs - startedAtMs,
                 ),

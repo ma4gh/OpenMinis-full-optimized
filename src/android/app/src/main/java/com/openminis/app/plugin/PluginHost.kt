@@ -3,6 +3,8 @@ package com.openminis.app.plugin
 import android.content.Context
 import com.openminis.app.data.model.AgentToolDefinition
 import com.openminis.app.data.model.AgentToolParam
+import com.openminis.app.plugin.PluginDefinition.PluginId
+import com.openminis.app.plugin.PluginDefinition.PluginManifest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow

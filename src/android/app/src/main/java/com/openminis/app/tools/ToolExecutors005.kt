@@ -503,16 +503,18 @@ object ToolExecutors005 {
             false
         }
 
-        override fun setDnd(enabled: Boolean): Boolean = try {
-            val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (!nm.isNotificationPolicyAccessGranted) return false
-            nm.setInterruptionFilter(
-                if (enabled) NotificationManager.INTERRUPTION_FILTER_NONE
-                else NotificationManager.INTERRUPTION_FILTER_ALL,
-            )
-            true
-        } catch (_: Exception) {
-            false
+        override fun setDnd(enabled: Boolean): Boolean {
+            return try {
+                val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+                if (!nm.isNotificationPolicyAccessGranted) return false
+                nm.setInterruptionFilter(
+                    if (enabled) NotificationManager.INTERRUPTION_FILTER_NONE
+                    else NotificationManager.INTERRUPTION_FILTER_ALL,
+                )
+                true
+            } catch (_: Exception) {
+                false
+            }
         }
     }
 

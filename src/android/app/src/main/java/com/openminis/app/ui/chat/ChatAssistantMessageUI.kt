@@ -140,7 +140,6 @@ import com.openminis.app.R
 import com.openminis.app.data.FileMentionIndex
 import com.openminis.app.logging.AppLogger
 import com.openminis.app.ui.components.MinisAlertDialog
-import com.openminis.app.ui.settings.autoExpandThinkingEnabled
 import com.openminis.app.ui.settings.KEY_AUTO_EXPAND_THINKING
 import com.openminis.app.ui.settings.getAppearancePrefs
 import com.openminis.app.ui.components.MinisMenu
@@ -1081,7 +1080,7 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
     // mirrors iOS ThinkingBlockView,
     // where the same UserDefaults gate sits at the one-shot auto-expand site.
     val context = LocalContext.current
-    val autoExpandThinking = remember { autoExpandThinkingEnabled(context) }
+    val autoExpandThinking = remember { getAppearancePrefs(context).getBoolean(KEY_AUTO_EXPAND_THINKING, true) }
     var expanded by remember(block.id) { mutableStateOf(autoExpandThinking && isLast && isStreaming) }
     // [T-android-thinking-collapse-latch] What the user last chose, or null if
     // they have not touched THIS block. Deliberately tri-state rather than the
@@ -1144,7 +1143,7 @@ internal fun ThinkingBlock(block: AssistantBlock, isStreaming: Boolean, isLast: 
     ) {
         Box {
             DropdownMenu(expanded = showThinkingMenu, onDismissRequest = { showThinkingMenu = false }) {
-                val on = autoExpandThinkingEnabled(context)
+                val on = getAppearancePrefs(context).getBoolean(KEY_AUTO_EXPAND_THINKING, true)
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.appearance_auto_expand_thinking_title)) },
                     trailingIcon = { if (on) Icon(Icons.Default.Check, contentDescription = null) },

@@ -59,7 +59,7 @@ object FastCompaction {
         TRIM_ONLY_SUMMARY_FAILED,
     }
 
-    data class Result(
+    internal data class Result(
         /** 发给模型的最终历史（已裁剪；摘要本身不在里面，见下）。 */
         val messages: List<LLMMessage>,
         val outcome: Outcome,

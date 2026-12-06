@@ -459,7 +459,7 @@ private const val SLASH_PICKER_VISIBLE_ROWS = 4
  * The thumb fades in while scrolling / shortly after, similar to the
  * platform scrollbar.
  */
-private fun Modifier.verticalScrollbar(
+internal fun Modifier.verticalScrollbar(
     listState: androidx.compose.foundation.lazy.LazyListState,
     width: Dp = 3.dp,
     color: Color = Color(0x55888888),

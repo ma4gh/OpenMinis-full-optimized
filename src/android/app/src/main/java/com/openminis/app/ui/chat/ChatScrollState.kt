@@ -32,8 +32,8 @@ internal class ChatScrollState(
     val lastJumpedUserId: MutableState<String?>,
     /** 扁平行 key → 行号，flatten 协程发布，turn-walk 查表用。 */
     val flatRowIndexByKey: MutableState<Map<String, Int>>,
-    /** 最近一次真实拖动结束的时间戳（跟随优雅窗口用，只读）。 */
-    val lastInterruptMs: State<Long>,
+    /** 最近一次拖动结束或搜索跳转的时间戳（跟随优雅窗口用）。 */
+    val lastInterruptMs: MutableState<Long>,
     /** 最近一次用户消息追加的时间戳（发送优雅窗口用，只读）。 */
     val lastUserAppendMs: State<Long>,
     /** 逐 index 观测到的行高缓存（流式 glide 估算距离用）。 */

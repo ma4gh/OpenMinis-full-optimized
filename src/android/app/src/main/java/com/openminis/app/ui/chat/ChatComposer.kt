@@ -212,6 +212,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
@@ -328,6 +329,7 @@ import com.openminis.app.ui.components.safeLaunchPicker
  * 会话、同一模型上对比 logcat；输入区只应在输入 / 附件 / slash 菜单
  * 变化时重组，流式 token 不应再触发它。
  */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
 @Composable
 internal fun ChatComposer(
     scroll: ChatScrollState,

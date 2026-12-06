@@ -610,10 +610,11 @@ private fun BackupTab(
             onDismissRequest = { showExportConfirm = false },
             title = { Text(stringResource(R.string.backup_export_confirm_title)) },
             text = {
+                val categoryNames = selected.map { stringResource(categoryNameRes(it)) }
                 Text(
                     stringResource(
                         R.string.backup_export_confirm_body,
-                        selected.joinToString("、") { stringResource(categoryNameRes(it)) },
+                        categoryNames.joinToString("、"),
                         destinations.filter { it.enabled }.joinToString("、") { it.name }
                             .ifBlank { stringResource(R.string.backup_export_confirm_local_only) },
                         stringResource(
@@ -1303,10 +1304,11 @@ private fun RestoreTab(
             onDismissRequest = { showRestoreConfirm = false },
             title = { Text(stringResource(R.string.backup_restore_confirm_title)) },
             text = {
+                val categoryNames = restoreSelected.map { stringResource(categoryNameRes(it)) }
                 Text(
                     stringResource(
                         R.string.backup_restore_confirm_body,
-                        restoreSelected.joinToString("、") { stringResource(categoryNameRes(it)) },
+                        categoryNames.joinToString("、"),
                     ),
                 )
             },
